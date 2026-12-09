@@ -3,6 +3,16 @@
  */
 
 /**
+ * Validates a general email address (any provider).
+ */
+export function isValidEmail(email: string): boolean {
+  if (!email) return false;
+  return /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(
+    email.trim().toLowerCase(),
+  );
+}
+
+/**
  * Validates whether an email address is a valid Gmail account (@gmail.com).
  */
 export function isValidGmail(email: string): boolean {

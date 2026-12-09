@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { isValidGmail, isValidPhone } from "@/lib/validation";
+import { isValidEmail, isValidPhone } from "@/lib/validation";
 import { usePublicCourses } from "@/hooks/usePublicCourses";
 
 const API_URL =
@@ -217,8 +217,8 @@ export function EnrollForm({
     if (!fields.studentName.trim()) next.studentName = "Full name is required.";
     if (!fields.email.trim()) {
       next.email = "Email address is required.";
-    } else if (!isValidGmail(fields.email)) {
-      next.email = "Must be a valid Gmail address (e.g. name@gmail.com).";
+    } else if (!isValidEmail(fields.email)) {
+      next.email = "Please enter a valid email address (e.g. name@example.com).";
     }
     if (!fields.mobile.trim()) {
       next.mobile = "Phone number is required.";
@@ -393,7 +393,7 @@ export function EnrollForm({
               </label>
               <input
                 type="email"
-                placeholder="you@gmail.com"
+                placeholder="you@example.com"
                 value={fields.email}
                 onChange={(e) => set("email", e.target.value)}
                 className={inputClass(!!errors.email)}

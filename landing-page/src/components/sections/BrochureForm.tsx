@@ -3,8 +3,16 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/Button";
-import { isValidGmail, isValidPhone } from "@/lib/validation";
-import { Download, CheckCircle2, Mail, Phone, User, ArrowRight, RefreshCw, FileText } from "lucide-react";
+import { isValidEmail, isValidPhone } from "@/lib/validation";
+import {
+  CheckCircle2,
+  Mail,
+  Phone,
+  User,
+  ArrowRight,
+  RefreshCw,
+  Send,
+} from "lucide-react";
 import Link from "next/link";
 
 const API_URL =
@@ -33,33 +41,6 @@ function inputClass(hasError: boolean) {
   ].join(" ");
 }
 
-async function downloadBrochureFile(
-  url: string,
-  fileName = "Vipprow-Digital-Marketing-Brochure.pdf",
-) {
-  try {
-    const res = await fetch(url);
-    const blob = await res.blob();
-    const blobUrl = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.style.display = "none";
-    a.href = blobUrl;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    window.URL.revokeObjectURL(blobUrl);
-    document.body.removeChild(a);
-  } catch {
-    const a = document.createElement("a");
-    a.style.display = "none";
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  }
-}
-
 export function BrochureForm({
   urlName = "",
   urlMobile = "",
@@ -76,9 +57,6 @@ export function BrochureForm({
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [downloadUrl, setDownloadUrl] = useState<string>(
-    "https://res.cloudinary.com/vipprow/raw/upload/v1/brochures/digital-marketing-brochure.pdf",
-  );
 
   function set(key: keyof Field, value: string) {
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -94,11 +72,12 @@ export function BrochureForm({
       next.name = "Full name is required.";
     }
 
-    // 2. Email validation (Gmail required)
+    // 2. Email validation (any valid email)
     if (!fields.email.trim()) {
       next.email = "Email address is required.";
-    } else if (!isValidGmail(fields.email)) {
-      next.email = "Please enter a valid Gmail address (e.g. name@gmail.com).";
+    } else if (!isValidEmail(fields.email)) {
+      next.email =
+        "Please enter a valid email address (e.g. name@example.com).";
     }
 
     // 3. Phone validation (max 10 digits required)
@@ -135,8 +114,6 @@ export function BrochureForm({
         }),
       });
 
-
-
       const body = await res.json().catch(() => null);
 
       if (!res.ok || !body?.success) {
@@ -146,15 +123,8 @@ export function BrochureForm({
         return;
       }
 
-      let finalUrl = downloadUrl;
-      if (body?.brochureUrl) {
-        finalUrl = body.brochureUrl;
-        setDownloadUrl(body.brochureUrl);
-      }
-
+      // Brochure is delivered by the backend via email — no direct download.
       setSubmitted(true);
-      // Automatically trigger direct PDF file download
-      downloadBrochureFile(finalUrl);
     } catch {
       setApiError("Unable to connect to the server. Please try again later.");
     } finally {
@@ -176,24 +146,27 @@ export function BrochureForm({
               className="rounded-3xl border border-border/80 bg-card/60 backdrop-blur-xl p-6 sm:p-10 shadow-2xl relative overflow-hidden"
             >
               {/* Subtle top glow line */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-linear-to-r from-primary/20 via-primary to-primary/20" />
 
               <div className="mb-8 text-center sm:text-left">
                 <span className="inline-flex justify-start sm:justify-center sm:items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 mb-3">
-                  <Download size={14} className="sm:block hidden" /> Official Digital Marketing Brochure
+                  <Mail size={14} className="sm:block hidden" /> Official
+                  Digital Marketing Brochure
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-heading font-bold text-foreground tracking-tight">
-                  Download Digital Marketing Course Brochure
+                  Get the Digital Marketing Course Brochure
                 </h2>
                 <p className="text-muted-foreground text-sm sm:text-base mt-2">
-                  Fill out your details below to get instant access to our comprehensive Digital Marketing Mastery brochure with full module breakdown, fee structure, and career roadmap.
+                  Fill out your details below and we&apos;ll email you our
+                  comprehensive Digital Marketing Mastery brochure with full
+                  module breakdown, fee structure, and career roadmap.
                 </p>
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
                 {/* Name field */}
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-1.5 flex items-center gap-1.5">
+                  <label className="text-sm font-medium text-foreground mb-1.5 flex items-center gap-1.5">
                     <User size={15} className="text-primary" />
                     Full Name <span className="text-primary">*</span>
                   </label>
@@ -205,36 +178,40 @@ export function BrochureForm({
                     className={inputClass(!!errors.name)}
                   />
                   {errors.name && (
-                    <p className="mt-1.5 text-xs text-red-500 font-medium">{errors.name}</p>
+                    <p className="mt-1.5 text-xs text-red-500 font-medium">
+                      {errors.name}
+                    </p>
                   )}
                 </div>
 
                 {/* Email & Phone grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {/* Gmail field */}
+                  {/* Email field */}
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-1.5 flex items-center gap-1.5">
+                    <label className="block text-sm font-medium text-foreground mb-1.5 items-center gap-1.5">
                       <Mail size={15} className="text-primary" />
-                      Gmail Address <span className="text-primary">*</span>
+                      Email Address <span className="text-primary">*</span>
                     </label>
                     <input
                       type="email"
-                      placeholder="yourname@gmail.com"
+                      placeholder="you@example.com"
                       value={fields.email}
                       onChange={(e) => set("email", e.target.value)}
                       className={inputClass(!!errors.email)}
                     />
                     {errors.email && (
-                      <p className="mt-1.5 text-xs text-red-500 font-medium">{errors.email}</p>
+                      <p className="mt-1.5 text-xs text-red-500 font-medium">
+                        {errors.email}
+                      </p>
                     )}
                     <span className="text-[11px] text-muted-foreground mt-1 block">
-                      Must be a valid Gmail account (@gmail.com)
+                      We&apos;ll send the brochure to this address
                     </span>
                   </div>
 
                   {/* Phone field */}
                   <div>
-                    <label className="block text-sm font-medium text-foreground mb-1.5 flex items-center gap-1.5">
+                    <label className="block text-sm font-medium text-foreground mb-1.5 items-center gap-1.5">
                       <Phone size={15} className="text-primary" />
                       Phone Number <span className="text-primary">*</span>
                     </label>
@@ -243,11 +220,18 @@ export function BrochureForm({
                       placeholder="10-digit mobile number"
                       maxLength={10}
                       value={fields.phone}
-                      onChange={(e) => set("phone", e.target.value.replace(/\D/g, "").slice(0, 10))}
+                      onChange={(e) =>
+                        set(
+                          "phone",
+                          e.target.value.replace(/\D/g, "").slice(0, 10),
+                        )
+                      }
                       className={inputClass(!!errors.phone)}
                     />
                     {errors.phone && (
-                      <p className="mt-1.5 text-xs text-red-500 font-medium">{errors.phone}</p>
+                      <p className="mt-1.5 text-xs text-red-500 font-medium">
+                        {errors.phone}
+                      </p>
                     )}
                     <span className="text-[11px] text-muted-foreground mt-1 block">
                       Maximum 10 digits
@@ -271,11 +255,12 @@ export function BrochureForm({
                   >
                     {submitting ? (
                       <span className="flex items-center gap-2">
-                        <RefreshCw className="animate-spin" size={18} /> Processing...
+                        <RefreshCw className="animate-spin" size={18} />{" "}
+                        Processing...
                       </span>
                     ) : (
                       <span className="flex items-center gap-2">
-                        <Download size={18} /> Access Now
+                        <Send size={18} /> Email Me the Brochure
                       </span>
                     )}
                   </Button>
@@ -299,45 +284,40 @@ export function BrochureForm({
               </span> */}
 
               <h2 className="text-2xl sm:text-4xl font-heading font-bold text-foreground tracking-tight mb-3">
-                Your Brochure is Ready!
+                Check Your Inbox!
               </h2>
 
               <p className="text-muted-foreground text-base max-w-lg mx-auto leading-relaxed mb-6">
-                Thank you <strong className="text-foreground">{fields.name}</strong>! You can download or view the <strong className="text-foreground">Digital Marketing Mastery</strong> course brochure directly using the button below:
+                Thank you{" "}
+                <strong className="text-foreground">{fields.name}</strong>!
+                We&apos;re sending the{" "}
+                <strong className="text-foreground">
+                  Digital Marketing Mastery
+                </strong>{" "}
+                course brochure to{" "}
+                <strong className="text-foreground break-all">
+                  {fields.email}
+                </strong>
+                .
               </p>
 
-              <div className="flex flex-col items-center justify-center bg-card border border-border/80 rounded-2xl p-4 sm:p-6 mb-8 text-left max-w-xl mx-auto space-y-4 shadow-sm overflow-hidden">
-                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                  <FileText size={16} className="text-primary shrink-0" />
-                  Instant Brochure Download
-                </h3>
-                <p className="text-xs text-muted-foreground text-center">
-                  Click below to open and download the official PDF brochure:
+              <div className="flex items-start gap-3 bg-card border border-border/80 rounded-2xl p-4 sm:p-5 mb-8 text-left max-w-xl mx-auto shadow-sm">
+                <Mail size={18} className="text-primary shrink-0 mt-0.5" />
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  It should arrive within a few minutes. If you don&apos;t see
+                  it, please check your Spam or Promotions folder.
                 </p>
-
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => downloadBrochureFile(downloadUrl)}
-                  // className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl border border-primary/40 bg-primary/10 hover:bg-primary/20 transition-all text-sm font-semibold text-primary group shadow-sm overflow-hidden text-left cursor-pointer"
-                  >
-                    {/* <div className="flex items-center gap-2.5 min-w-0 w-full sm:w-auto">
-                      <FileText size={18} className="shrink-0 text-primary" />
-                      <span className="truncate min-w-0 text-foreground font-semibold text-xs sm:text-sm">
-                        Digital Marketing Brochure (PDF)
-                      </span>
-                    </div> */}
-                    <span className="inline-flex items-center justify-center gap-1.5 bg-primary text-white px-3.5 py-2.5 rounded-lg text-xs font-bold group-hover:scale-[1.02] transition-transform shrink-0 w-full sm:w-auto">
-                      <Download size={14} className="shrink-0" /> Download PDF
-                    </span>
-                  </button>
-                </div>
               </div>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link href="/demo-class">
-                  <Button variant="primary" size="md" className="w-full sm:w-auto">
-                    Book Free Demo Class <ArrowRight size={16} className="ml-1" />
+                  <Button
+                    variant="primary"
+                    size="md"
+                    className="w-full sm:w-auto"
+                  >
+                    Book Free Demo Class{" "}
+                    <ArrowRight size={16} className="ml-1" />
                   </Button>
                 </Link>
                 {/* <button
