@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import type { AppConfig } from "@/lib/appConfig";
 import { Lines } from "@/components/motion/Lines";
 import { ButtonLink } from "@/components/ui/ButtonLink";
@@ -189,10 +189,51 @@ export function Footer({ appConfig }: { appConfig?: AppConfig | null }) {
           />
         </div>
 
-        <div className="mx-auto max-w-7xl px-6 pt-6 pb-8">
-          <p className="text-center text-xs text-white/55">
+        {/* Parent company strip — the link doubles as proof of real client work */}
+        <div className="mx-auto max-w-7xl px-6 pt-6">
+          <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-6 py-5 text-center md:flex-row md:text-left">
+            <p className="text-pretty text-[0.95rem] text-white/80">
+              Learn from the team that runs real campaigns for real brands.
+            </p>
+            <a
+              href="https://vipprow.com"
+              target="_blank"
+              rel="noopener"
+              className="group inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-white/20 px-5 text-sm font-semibold text-white transition-colors duration-200 hover:border-white/50 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              See our work at Vipprow
+              <ArrowRight
+                size={16}
+                aria-hidden="true"
+                className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-1"
+              />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          </div>
+        </div>
+
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-x-4 gap-y-1 px-6 pt-6 pb-8 text-center text-xs text-white/55 sm:flex-row">
+          <p>
             &copy; {new Date().getFullYear()} Vipprow Academy. All rights
             reserved.
+          </p>
+          <span aria-hidden="true" className="hidden h-3 w-px bg-white/20 sm:block" />
+          <p>
+            An initiative of{" "}
+            <a
+              href="https://vipprow.com"
+              target="_blank"
+              rel="noopener"
+              className="group inline-flex items-center gap-0.5 rounded-sm py-1.5 font-semibold text-white underline decoration-white/30 underline-offset-4 transition-colors duration-200 hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              Vipprow
+              <ArrowUpRight
+                size={13}
+                aria-hidden="true"
+                className="motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5"
+              />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
           </p>
         </div>
       </FooterMotion>
